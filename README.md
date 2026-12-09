@@ -6,26 +6,27 @@ An `assert` line, a test battery, or a set of data checks protects you only
 if it stops the run when something is wrong. `tripcheck` tests that. It
 plants one fault at a time, in your code or in your data, runs your checks
 in a new batch session of Stata, and reports which faults the checks caught
-and which they missed. A missed fault names a check you still need.
+and which they missed. For each missed fault, you can add a check that would
+stop the run.
 
-- **`tripcheck code`** plants faults in a do-file that carries its own
+- **`tripcheck code`** plants faults in a do-file that contains its own
   `assert` lines, or in an ado-file and the do-file that tests it. A fault
   changes one piece of text: a `<` becomes `<=`, a line goes missing, a
   denominator drops out of a formula.
 - **`tripcheck data`** plants defects in a dataset and runs a do-file of
   checks on each faulty copy: a duplicate record, a missing value, a value
-  far out of range, a number stored as text, a variable gone.
+  far too large, a number stored as text, a variable gone.
 
 Faults come from a plain-text file you write, from rules `tripcheck`
-applies itself (`auto`), or both. An AI assistant is good at drafting faults
-that look like real mistakes; you review the list, and Stata decides which
-ones your checks catch. Your own files are never changed: every fault goes
-into a copy in a temporary folder.
+applies itself (`auto`), or both. You can ask an AI assistant to draft
+faults that look like real mistakes; review its list, then run `tripcheck` to
+see which ones your checks catch. `tripcheck` never changes your files. It
+plants every fault in a copy in a temporary folder.
 
 Before it plants anything, `tripcheck` runs your checks on the clean file or
-data, which must pass, and once with the code disabled (or the data
-emptied), which must fail. The second run shows that the checks really use
-the copy that `tripcheck` plants faults in.
+data, which must pass, and once with the code disabled (or every variable
+dropped), which must fail. This control run shows that the checks use the
+copy that `tripcheck` plants faults in.
 
 ## Install
 
@@ -83,13 +84,19 @@ tripcheck code using mycommand.ado, tests(test_mycommand.do) auto saving(trips, 
 
 ## The faults file
 
+Each faults file contains one kind of fault: code faults for `tripcheck code`,
+or data defects for `tripcheck data`. A code fault gives text to find (exactly
+once) and what to put in its place:
+
 ```
-* a fault in code: text to find (exactly once) and what to put in its place
 fault  the low-pay line moves to $6
 change wage < 5
 to     wage < 6
+```
 
-* a defect in data: Stata code that plants it
+A data defect gives the Stata code that plants it:
+
+```
 fault  a wage recorded in cents
 run    replace wage = wage * 100 in 1
 ```
@@ -100,19 +107,20 @@ comments.
 ## Syntax
 
 ```stata
-tripcheck code using filename, {faults(faultsfile) | auto}
+tripcheck code using filename, [faults(faultsfile)] [auto]
     [tests(testsfile) only(numlist) list saving(filename[, replace])
      stata(path) timelimit(#) keep]
 
-tripcheck data using checksfile, {faults(faultsfile) | auto}
+tripcheck data using checksfile, [faults(faultsfile)] [auto]
     [data(filename) vars(varlist) only(numlist) list saving(filename[, replace])
      stata(path) timelimit(#) keep]
 ```
 
 - `faults()`: a text file of faults or defects; `auto`: add the ones
-  `tripcheck` writes itself. Both may be given.
+  `tripcheck` writes itself. Give one or both.
 - `tests()`: the do-file that tests an ado-file (required for an ado-file).
-  It must call the command by name, not load it by path.
+  It must call the command by name; `tripcheck` stops with an error if the
+  tests load it from another folder.
 - `data()`: a `.dta` file to plant defects in; default is the data in memory,
   which are unchanged when the command ends.
 - `vars()`: limit the `auto` defects to these variables.
@@ -122,8 +130,9 @@ tripcheck data using checksfile, {faults(faultsfile) | auto}
   message.
 - `stata()`: the Stata executable for the batch runs; found automatically
   when omitted.
-- `timelimit(#)`: seconds a run may take (default ten times the clean run,
-  at least 60); a fault that makes a loop run forever is stopped and
+- `timelimit(#)`: seconds a run may take (the default, `timelimit(0)`, is ten
+  times the clean run, at least 60; the clean and control runs have no
+  limit); a fault that makes a loop run forever is stopped and
   reported as `no result`. Uses `perl` on macOS and Linux.
 - `keep`: keep the work folder with a log of every run.
 
@@ -131,12 +140,14 @@ tripcheck data using checksfile, {faults(faultsfile) | auto}
 
 One row per fault: `caught` (the checks stopped the run, with the return
 code they stopped with), `missed` (the checks passed with the fault in
-place), `error` (the code that plants a data defect failed), or `no result`
-(the run hit the time limit). The summary lists each missed fault with the
-text before and after the change.
+place), `error` (the code that plants a data defect failed; `saving()` stores this
+result as `not planted`), or `no result` (the run hit the time limit). The
+summary lists each missed fault with the text before and after the change.
+Missed faults do not stop `tripcheck`; to make a pipeline stop on a missed
+fault, add `assert r(missed) == 0` after the command.
 
 Each missed fault needs a decision. A `<` that becomes `<=` changes
-nothing when no value sits exactly on the boundary, so no check on those
+nothing when no value in the data equals the boundary, so no check on those
 data can catch it. Decide whether the fault matters; if it does, add a check
 (often a test case with a value on the boundary) and rerun with `only()`.
 
@@ -161,14 +172,23 @@ example files, and checks every count, the saved results, the error codes,
 the time limit, and that the original files and the data in memory are
 unchanged. Run it in batch from any scratch directory and pass the package
 folder as the argument (`stata-mp -b do test_tripcheck.do "<package folder>"`).
-It starts a few hundred batch runs of Stata and takes a few minutes. Tested
-on macOS with Stata 16.1 and StataNow 19.5, both with `set varabbrev off`.
+Stata names the batch log after the last argument, so read
+`<package folder>.log` (for a clone, `tripcheck-stata-public.log`); it ends
+with `ALL TRIPCHECK TESTS PASSED`. The battery starts several dozen batch
+runs of Stata and takes under a minute. Tested on macOS with Stata 16.1 and
+StataNow 19.5, each with `varabbrev` on and off.
 The Windows code path (`StataMP-64.exe /e`) has not been tested.
 
 ## Changelog
 
+- 0.1.1 (2026-12-09): a message about one defect that could not be planted,
+  or one run with no result, now uses the singular. Help and README
+  corrections: the control run is named, the error codes and time limits are
+  documented, and the `rateshrink` example copies its files from GitHub.
 - 0.1.0 (2026-12-09): first release.
 
-## License
+## Author and license
+
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com).
 
 MIT. Copyright (c) 2026 Eric A. Booth. See `LICENSE`.

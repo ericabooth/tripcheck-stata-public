@@ -1,6 +1,6 @@
 {smcl}
-{* *! version 0.1.0  2026-12-09}{...}
-{vieweralsosee "[P] assert" "help assert"}{...}
+{* *! version 0.1.1  2026-12-09}{...}
+{vieweralsosee "[D] assert" "help assert"}{...}
 {vieweralsosee "[P] rcof" "help rcof"}{...}
 {vieweralsosee "[D] datasignature" "help datasignature"}{...}
 {vieweralsosee "driftcheck" "help driftcheck"}{...}
@@ -30,17 +30,19 @@
 
 {p 8 16 2}
 {cmd:tripcheck code using} {it:filename}{cmd:,}
-{c -(}{cmd:faults(}{it:faultsfile}{cmd:)} | {cmd:auto}{c )-}
+[{cmd:faults(}{it:faultsfile}{cmd:)}] [{cmd:auto}]
 [{cmd:tests(}{it:testsfile}{cmd:)} {it:options}]
 
 {pstd}Defects in data: the data in memory, or a {cmd:.dta} file, and the do-file that checks it
 
 {p 8 16 2}
 {cmd:tripcheck data using} {it:checksfile}{cmd:,}
-{c -(}{cmd:faults(}{it:faultsfile}{cmd:)} | {cmd:auto}{c )-}
+[{cmd:faults(}{it:faultsfile}{cmd:)}] [{cmd:auto}]
 [{cmd:data(}{it:filename}{cmd:)} {cmd:vars(}{varlist}{cmd:)} {it:options}]
 
-{synoptset 26 tabbed}{...}
+{pstd}Each form needs {cmd:faults()}, {cmd:auto}, or both.
+
+{synoptset 32 tabbed}{...}
 {synopthdr}
 {synoptline}
 {syntab :What to plant}
@@ -70,11 +72,12 @@ An {helpb assert} line, a test battery, or a set of data checks protects you
 only if it stops the run when something is wrong.  {cmd:tripcheck} tests
 that.  It plants one fault at a time, in your code or in your data, runs your
 checks in a new batch session of Stata, and reports which faults the checks
-caught and which they missed.  A missed fault names a check you still need.
+caught and which they missed.  For each missed fault, you can add a check
+that would stop the run.
 
 {pstd}
 {cmd:tripcheck code} plants faults in a do-file or an ado-file.  For a
-do-file that carries its own tripwires (a pipeline step with {cmd:assert}
+do-file that contains its own checks (a pipeline step with {cmd:assert}
 lines, say), it runs the faulty do-file.  For an ado-file, it runs the
 do-file you name in {cmd:tests()}, which must call the command by name.  A
 fault changes one piece of text: a {cmd:<} becomes {cmd:<=}, a line goes
@@ -83,16 +86,16 @@ missing, a denominator drops out of a formula.
 {pstd}
 {cmd:tripcheck data} plants defects in a dataset and runs a do-file of
 checks on each faulty copy: a duplicate record, a missing value, a value far
-out of range, a number stored as text, a variable gone.  The checks file
+too large, a number stored as text, a variable gone.  The checks file
 must work on the data in memory and must not load data of its own.
 
 {pstd}
 Before it plants anything, {cmd:tripcheck} runs your checks on the clean file
 or data, which must pass.  It then runs them once with the code disabled (or,
-for data, with every variable dropped), which must fail.  That second run
-shows that the checks really use the copy {cmd:tripcheck} plants faults in.
-Your own files are never changed; every fault goes into a copy in a
-temporary folder.
+for data, with every variable dropped), which must fail.  This control run
+shows that the checks use the copy {cmd:tripcheck} plants faults in.
+{cmd:tripcheck} never changes your files.  It plants every fault in a copy in
+a temporary folder.
 
 
 {marker options}{...}
@@ -101,8 +104,8 @@ temporary folder.
 {phang}
 {cmd:faults(}{it:faultsfile}{cmd:)} names a text file of faults (for
 {cmd:code}) or defects (for {cmd:data}) that you wrote, or that an AI
-assistant drafted for you to review.  Its format is described
-{help tripcheck##faultsfile:below}.
+assistant drafted for you to review.  See
+{help tripcheck##faultsfile:the faults file} for its format.
 
 {phang}
 {cmd:auto} adds the faults {cmd:tripcheck} writes itself, from the text of
@@ -143,8 +146,9 @@ the executable that matches the running edition (on a Mac, for example,
 {phang}
 {cmd:timelimit(}{it:#}{cmd:)} sets the seconds a run may take before it is
 stopped and reported as {cmd:no result}.  A fault can make a loop run
-forever, and the limit stops it.  The default is ten times the clean run,
-and at least 60 seconds.  The limit works on macOS and Linux, where it uses
+forever, and the limit stops it.  The default, {cmd:timelimit(0)}, sets the
+limit to ten times the clean run, and at least 60 seconds.  The clean run and
+the control run have no limit.  The limit works on macOS and Linux, where it uses
 {cmd:perl}; on Windows, runs have no limit.
 
 {phang}
@@ -202,13 +206,14 @@ that plants the defect in the data:
 
 {pstd}
 Lines that start with {cmd:*} or {cmd://}, and blank lines, are ignored.
-A defect whose code fails (a misspelled variable, say) is reported as
-{cmd:error} and counted as not planted.
+A defect whose code fails (a misspelled variable, say) appears as
+{cmd:error} in the table; {cmd:saving()} stores its result as
+{cmd:not planted}, and {cmd:r(notplanted)} counts it.
 
 {pstd}
-An AI assistant is good at drafting faults that look like real mistakes.
-Ask it for faults a careful reviewer could miss, review the list, and let
-{cmd:tripcheck} and Stata decide which ones your checks catch.
+You can ask an AI assistant to draft faults that look like real mistakes,
+such as faults a careful reviewer could miss.  Review its list, then run
+{cmd:tripcheck} to see which ones your checks catch.
 
 
 {marker auto}{...}
@@ -229,10 +234,10 @@ alone.
 
 {pstd}
 In data, {cmd:auto} plants: a duplicate record, a missing record, and no
-records; and for each variable, a missing value, a value far too large (1,000
-times the largest), a negative value (when the variable has none), the
+records; and for each numeric variable, a missing value, a value far too
+large (about 1,000 times the largest value), a negative value (when the variable has none), the
 variable stored as text, and the variable dropped.  For a string variable, it
-plants an empty value and a trailing space instead of the numeric defects.
+plants an empty value, a trailing space, and the variable dropped.
 
 
 {marker output}{...}
@@ -243,9 +248,9 @@ Each fault gets one row: its number, its line (for code), the result, the
 return code the run stopped with, and the description.  The results are:
 
 {p2colset 9 24 26 2}{...}
-{p2col :{cmd:caught}}the checks stopped the run; the return code says how ({cmd:r(9)} is a failed {cmd:assert}){p_end}
+{p2col :{cmd:caught}}the checks stopped the run; the Stopped column gives the return code ({cmd:r(9)} is a failed {cmd:assert}){p_end}
 {p2col :{cmd:missed}}the checks passed with the fault in place{p_end}
-{p2col :{cmd:error}}({cmd:data} only) the code that plants the defect failed{p_end}
+{p2col :{cmd:error}}({cmd:data} only) the code that plants the defect failed; {cmd:saving()} stores this result as {cmd:not planted}{p_end}
 {p2col :{cmd:no result}}the run hit the time limit or stopped without a log{p_end}
 {p2colreset}{...}
 
@@ -260,15 +265,18 @@ before and after the change, so you can see what a new check must notice.
 {pstd}
 {bf:How a run works.}  For each fault, {cmd:tripcheck} writes the faulty copy
 into a temporary work folder, writes a short do-file that runs your checks,
-and starts a new batch session of Stata on it.  It judges the run by the log,
-not by the exit code, because batch Stata exits without an error code even
-when a do-file stops with one.  A run passes when the log reaches its last
-line.  Because every run starts a new session, nothing left over from one
-fault reaches the next.
+and starts a new batch session of Stata on it.  It reads each run's log to
+classify the run, because batch Stata exits with code 0 even when a do-file
+stops with an error.  A run passes when the log reaches its last line.
+Because every run starts a new session, nothing left over from one fault
+reaches the next.  Each new session runs your {cmd:profile.do}, as any Stata
+session does.  A {cmd:set} command that you typed in your own session has no
+effect in the new sessions.
 
 {pstd}
 {bf:Where the runs happen.}  For an ado-file, the tests run in a copy of
-the folder that holds the command (its files, not its subfolders), with that
+the folder that contains the command (its files only; subfolders are not
+copied), with that
 copy first on the ado-path, so files the tests read beside the command are
 found.  For a do-file, the faulty copy runs from your current working
 directory, as {cmd:do} would run it.  For data, the checks run from your
@@ -277,10 +285,20 @@ current working directory.
 {pstd}
 {bf:Each missed fault needs a decision.}  Some faults do not change
 the result on the data your checks use: a {cmd:<} that becomes {cmd:<=}
-makes no difference when no value sits exactly on the boundary.  Such a fault
+makes no difference when no value in the data equals the boundary.  Such a fault
 cannot be caught by any check on those data.  Decide for each missed fault
 whether it matters; if it does, add a check, often a test case that puts a
 value on the boundary, and rerun with {cmd:only()}.
+
+{pstd}
+{bf:When tripcheck stops.}  {cmd:tripcheck} exits with {cmd:r(9)} when the
+checks fail on the clean file or data, or still pass in the control run; with
+{cmd:r(198)} for an error in the faults file or the options; with
+{cmd:r(601)} when a file is not found; and with {cmd:r(602)} when the
+{cmd:saving()} file exists and {cmd:replace} is not given.  Missed faults do
+not stop it: it exits with code 0 and stores the counts in {cmd:r()}.  To make
+a pipeline stop when a fault is missed, add {cmd:assert r(missed) == 0} after
+the command.
 
 {pstd}
 {bf:Time.}  Each run starts Stata, so a run of 50 faults on a test battery
@@ -288,8 +306,8 @@ that takes 2 seconds takes a few minutes.  Use {cmd:list} first, and
 {cmd:only()} or {cmd:vars()} to narrow the set.
 
 {pstd}
-{bf:Tested on.}  macOS, with Stata 16.1 and StataNow 19.5, both with
-{cmd:set varabbrev off}.  On Windows the batch runs use
+{bf:Tested on.}  macOS, with Stata 16.1 and StataNow 19.5, each with
+{cmd:varabbrev} on and off.  On Windows the batch runs use
 {cmd:Stata}{it:XX}{cmd:-64.exe /e}; that path has not been tested.
 
 
@@ -314,7 +332,10 @@ that takes 2 seconds takes a few minutes.  Use {cmd:list} first, and
 {phang2}{cmd:. tripcheck data using tripcheck_checks.do, auto vars(wage)}{p_end}
 {phang2}{cmd:. tripcheck data using tripcheck_checks.do, faults(tripcheck_defects.txt)}{p_end}
 
-{pstd}An ado-file and its test battery (here, the {cmd:rateshrink} package, cloned from GitHub), keeping the results{p_end}
+{pstd}An ado-file and its test battery, keeping the results: the {cmd:rateshrink} command and its tests, copied from GitHub into an empty folder ({cmd:auto} writes 86 faults, so this takes a few minutes){p_end}
+{phang2}{cmd:. local rs "https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main"}{p_end}
+{phang2}{cmd:. copy "`rs'/rateshrink.ado" rateshrink.ado, replace}{p_end}
+{phang2}{cmd:. copy "`rs'/test_rateshrink.do" test_rateshrink.do, replace}{p_end}
 {phang2}{cmd:. tripcheck code using rateshrink.ado, tests(test_rateshrink.do) auto saving(trips, replace)}{p_end}
 {phang2}{cmd:. use trips, clear}{p_end}
 {phang2}{cmd:. list fault line description if result == "missed"}{p_end}
@@ -358,6 +379,7 @@ data selection: Help for the practicing programmer.  {it:Computer} 11(4):
 {title:Author}
 
 {pstd}
-Eric A. Booth (eric.a.booth@gmail.com), 2026.  MIT-licensed.  Issues and
-suggestions at the
+Eric A. Booth, Sr Researcher, Texas 2036{break}
+Support: eric.a.booth@gmail.com{break}
+MIT-licensed.  Issues and suggestions at the
 {browse "https://github.com/ericabooth/tripcheck-stata-public":GitHub repository}.{p_end}

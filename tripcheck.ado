@@ -1,4 +1,4 @@
-*! version 0.1.0  2026-12-09  Eric A. Booth
+*! version 0.1.1  2026-12-09  Eric A. Booth, Sr Researcher, Texas 2036
 *! tripcheck: plant one fault at a time and see whether your checks catch it
 * version 16.0 suffices: Mata, shell, and long-standing syntax only.
 
@@ -1088,8 +1088,10 @@ void _tc_main(real scalar datamode)
         cols(sel) == 1 ? substr(what, 1, strlen(what) - 1) : what)
     if (nmissed) printf(" Missed: {res}%s{txt}.", missedlist)
     printf("\n")
-    if (nnot) printf("{err}%g %s could not be planted (their Stata code failed); see saving() or keep.\n", nnot, what)
-    if (nnone) printf("{err}%g runs gave no result (time limit or an early stop); see saving() or keep.\n", nnone)
+    if (nnot) printf("{err}%g %s could not be planted (%s Stata code failed); see saving() or keep.\n", nnot,
+        nnot == 1 ? substr(what, 1, strlen(what) - 1) : what, nnot == 1 ? "its" : "their")
+    if (nnone) printf("{err}%g %s gave no result (time limit or an early stop); see saving() or keep.\n", nnone,
+        nnone == 1 ? "run" : "runs")
     if (nmissed) {
         printf("\n{txt}Missed %s (the checks passed with each one in place):\n", what)
         for (k = 1; k <= cols(sel); k++) {

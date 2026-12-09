@@ -9,11 +9,11 @@ d in a new batch session of Stata, and reports which faults the checks
 d caught and which they missed.  Faults come from a plain-text file you
 d write (or an AI assistant drafts for you to review), from rules the
 d command applies itself (flipped comparisons, removed lines, missing
-d values, out-of-range values, numbers stored as text), or both.  Your
-d own files are never changed.  Requires Stata 16.0 or newer.  No
-d dependencies.  net get tripcheck copies four example files.
+d values, out-of-range values, numbers stored as text), or both.
+d tripcheck never changes your files.  It requires Stata 16.0 or newer
+d and no other packages.  net get tripcheck copies four example files.
 d
-d Author: Eric A. Booth
+d Author: Eric A. Booth, Sr Researcher, Texas 2036
 d Support: eric.a.booth@gmail.com
 d
 d Distribution-Date: 20261209
