@@ -967,8 +967,8 @@ void _tc_main(real scalar datamode)
         _tc_write(work + "/trial.do", _tc_trialdo(1, 0, cwd, work, "", "", tests, ""))
     }
     else {
-        printf("\n{txt}tripcheck code: faults planted in {res}%s{txt}", _tc_esc(tname))
-        if (tests != "") printf(", checked by {res}%s", _tc_esc(pathbasename(tests)))
+        printf("\n{txt}tripcheck code: {res}%s{txt}", _tc_esc(tname))
+        if (tests != "") printf(", tested by {res}%s", _tc_esc(pathbasename(tests)))
         printf("\n")
         _tc_write(isado ? copydir + "/" + tname : runfile, L)
     }

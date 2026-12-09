@@ -63,7 +63,7 @@ tripcheck data using tripcheck_checks.do, faults(tripcheck_defects.txt)
 The first `tripcheck code` call prints:
 
 ```
-tripcheck code: faults planted in tripcheck_step.do
+tripcheck code: tripcheck_step.do
 Clean run: the checks pass. Planting 3 faults, one at a time.
 
     #  Line  Result     Stopped  Fault
