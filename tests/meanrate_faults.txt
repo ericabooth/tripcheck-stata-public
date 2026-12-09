@@ -1,0 +1,12 @@
+* faults for meanrate.ado (a fixture for test_tripcheck.do)
+fault  the floor keeps small denominators
+change `denominator' < `minn'
+to     `denominator' <= `minn'
+
+fault  missing values are kept
+change markout `touse' `success' `denominator'
+to     markout `touse'
+
+fault  rate uses the wrong sum
+change `s' / `d'
+to     `d' / `s'

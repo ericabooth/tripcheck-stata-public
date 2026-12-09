@@ -1,0 +1,9 @@
+* tripcheck_defects.txt: defects to plant in nlsw88 for tripcheck_checks.do
+fault  a wage recorded in cents
+run    replace wage = wage * 100 in 1
+
+fault  two workers share an id
+run    replace idcode = idcode[2] in 1
+
+fault  a married flag outside 0 and 1
+run    replace married = 2 in 1

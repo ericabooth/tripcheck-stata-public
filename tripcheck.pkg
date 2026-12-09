@@ -1,0 +1,26 @@
+v 3
+d tripcheck: plant one fault at a time and see whether your checks catch it
+d
+d An assert line, a test battery, or a set of data checks protects you
+d only if it stops the run when something is wrong.  tripcheck tests
+d that.  It plants one fault at a time, in a do-file or ado-file
+d (tripcheck code) or in a dataset (tripcheck data), runs your checks
+d in a new batch session of Stata, and reports which faults the checks
+d caught and which they missed.  Faults come from a plain-text file you
+d write (or an AI assistant drafts for you to review), from rules the
+d command applies itself (flipped comparisons, removed lines, missing
+d values, out-of-range values, numbers stored as text), or both.  Your
+d own files are never changed.  Requires Stata 16.0 or newer.  No
+d dependencies.  net get tripcheck copies four example files.
+d
+d Author: Eric A. Booth
+d Support: eric.a.booth@gmail.com
+d
+d Distribution-Date: 20261209
+d
+f tripcheck.ado
+f tripcheck.sthlp
+f tripcheck_step.do
+f tripcheck_faults.txt
+f tripcheck_checks.do
+f tripcheck_defects.txt

@@ -1,0 +1,3 @@
+v 3
+d tripcheck: plant one fault at a time and see whether your checks catch it
+p tripcheck

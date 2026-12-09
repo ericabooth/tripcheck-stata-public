@@ -1,0 +1,12 @@
+* tripcheck_faults.txt: faults to plant in tripcheck_step.do
+fault  the low-pay line moves to $6
+change wage < 5
+to     wage < 6
+
+fault  a missing tenure counts as long tenure
+change if !missing(tenure)
+to
+
+fault  long tenure starts at 11 years
+change tenure >= 10
+to     tenure > 10
