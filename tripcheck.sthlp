@@ -86,7 +86,7 @@ missing, a denominator drops out of a formula.
 {pstd}
 {cmd:tripcheck data} plants defects in a dataset and runs a do-file of
 checks on each faulty copy: a duplicate record, a missing value, a value far
-too large, a number stored as text, a variable gone.  The checks file
+too large, a number stored as text, a dropped variable.  The checks file
 must work on the data in memory and must not load data of its own.
 
 {pstd}
@@ -256,7 +256,7 @@ return code the run stopped with, and the description.  The results are:
 
 {pstd}
 The summary counts the faults caught and lists the missed ones with the text
-before and after the change, so you can see what a new check must notice.
+before and after the change, so you can see what a new check must detect.
 
 
 {marker remarks}{...}

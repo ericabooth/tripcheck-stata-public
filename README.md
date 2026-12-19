@@ -15,7 +15,7 @@ stop the run.
   denominator drops out of a formula.
 - **`tripcheck data`** plants defects in a dataset and runs a do-file of
   checks on each faulty copy: a duplicate record, a missing value, a value
-  far too large, a number stored as text, a variable gone.
+  far too large, a number stored as text, a dropped variable.
 
 Faults come from a plain-text file you write, from rules `tripcheck`
 applies itself (`auto`), or both. You can ask an AI assistant to draft
