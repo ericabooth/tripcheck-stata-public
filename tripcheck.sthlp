@@ -375,6 +375,18 @@ data selection: Help for the practicing programmer.  {it:Computer} 11(4):
 34-41.  {browse "https://doi.org/10.1109/C-M.1978.218136":doi:10.1109/C-M.1978.218136}{p_end}
 
 
+{title:Companion book}
+
+{pstd}
+{cmd:tripcheck} is used in Chapters 13 and 15 of:{p_end}
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {marker author}{...}
 {title:Author}
 

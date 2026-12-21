@@ -187,6 +187,14 @@ The Windows code path (`StataMP-64.exe /e`) has not been tested.
   documented, and the `rateshrink` example copies its files from GitHub.
 - 0.1.0 (2026-12-09): first release.
 
+## Companion book
+
+`tripcheck` is used in Chapters 13 and 15 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
 ## Author and license
 
 Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com).
