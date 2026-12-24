@@ -182,10 +182,9 @@ The Windows code path (`StataMP-64.exe /e`) has not been tested.
 
 ## Changelog
 
-- 0.1.1 (2026-12-09): a message about one defect that could not be planted,
-  or one run with no result, now uses the singular. Help and README
-  corrections: the control run is named, the error codes and time limits are
-  documented, and the `rateshrink` example copies its files from GitHub.
+- 0.1.1 (2026-12-09): documentation update. The help file and README cover the
+  control run, the error codes, and the time limits, and the `rateshrink`
+  example copies its files from GitHub.
 - 0.1.0 (2026-12-09): first release.
 
 ## Companion book
