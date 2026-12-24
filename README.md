@@ -31,7 +31,7 @@ copy that `tripcheck` plants faults in.
 ## Install
 
 ```stata
-net install tripcheck, from("https://raw.githubusercontent.com/ericabooth/tripcheck-stata-public/main/") replace force
+net install tripcheck, from("https://raw.githubusercontent.com/ericabooth/tripcheck-stata-public/main/") replace
 help tripcheck
 ```
 
@@ -71,7 +71,7 @@ Clean run: the checks pass. Planting 3 faults, one at a time.
   ---  ----  ---------  -------  ----------------------
     1     3  caught     r(9)     the low-pay line moves to $6
     2     7  caught     r(9)     a missing tenure counts as long tenure
-    3     7  caught     r(9)     long tenure starts at 11 years
+    3     7  caught     r(9)     long tenure leaves out exactly 10 years
 
 Caught 3 of 3 faults.
 ```
@@ -170,8 +170,9 @@ data can catch it. Decide whether the fault matters; if it does, add a check
 ado-file and its tests, a loop that a fault makes endless) and on the
 example files, and checks every count, the saved results, the error codes,
 the time limit, and that the original files and the data in memory are
-unchanged. Run it in batch from any scratch directory and pass the package
-folder as the argument (`stata-mp -b do test_tripcheck.do "<package folder>"`).
+unchanged. Run it in batch from any scratch directory, with the package folder
+in the path and as the argument
+(`stata-mp -b do "<package folder>/test_tripcheck.do" "<package folder>"`).
 Stata names the batch log after the last argument, so read
 `<package folder>.log` (for a clone, `tripcheck-stata-public.log`); it ends
 with `ALL TRIPCHECK TESTS PASSED`. The battery starts several dozen batch

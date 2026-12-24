@@ -7,6 +7,6 @@ fault  a missing tenure counts as long tenure
 change if !missing(tenure)
 to
 
-fault  long tenure starts at 11 years
+fault  long tenure leaves out exactly 10 years
 change tenure >= 10
 to     tenure > 10

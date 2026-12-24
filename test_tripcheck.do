@@ -1,7 +1,7 @@
 * ==============================================================================
 * test_tripcheck.do: test battery for the tripcheck package
 * Run from any scratch directory:
-*   stata-mp -b do test_tripcheck.do "<package folder>"
+*   stata-mp -b do "<package folder>/test_tripcheck.do" "<package folder>"
 * Judge by the log: it ends with "ALL TRIPCHECK TESTS PASSED", and it has no
 * failed assertion. Stata names the batch log after the last argument. Each
 * tripcheck call starts new batch runs of Stata; the battery takes under a

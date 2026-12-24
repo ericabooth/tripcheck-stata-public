@@ -1,7 +1,7 @@
 {smcl}
 {* *! version 0.1.1  2026-12-09}{...}
 {vieweralsosee "[D] assert" "help assert"}{...}
-{vieweralsosee "[P] rcof" "help rcof"}{...}
+{vieweralsosee "rcof" "help rcof"}{...}
 {vieweralsosee "[D] datasignature" "help datasignature"}{...}
 {vieweralsosee "driftcheck" "help driftcheck"}{...}
 {viewerjumpto "Syntax" "tripcheck##syntax"}{...}
@@ -333,7 +333,7 @@ that takes 2 seconds takes a few minutes.  Use {cmd:list} first, and
 {phang2}{cmd:. tripcheck data using tripcheck_checks.do, faults(tripcheck_defects.txt)}{p_end}
 
 {pstd}An ado-file and its test battery, keeping the results: the {cmd:rateshrink} command and its tests, copied from GitHub into an empty folder ({cmd:auto} writes 86 faults, so this takes a few minutes){p_end}
-{phang2}{cmd:. local rs "https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main"}{p_end}
+{phang2}{cmd:. local rs "https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/v0.1.3"}{p_end}
 {phang2}{cmd:. copy "`rs'/rateshrink.ado" rateshrink.ado, replace}{p_end}
 {phang2}{cmd:. copy "`rs'/test_rateshrink.do" test_rateshrink.do, replace}{p_end}
 {phang2}{cmd:. tripcheck code using rateshrink.ado, tests(test_rateshrink.do) auto saving(trips, replace)}{p_end}
